@@ -27,7 +27,31 @@ Request Inspector с полным observability-стеком (OpenTelemetry, Jae
 
 ## Структура
 
-
+logger-ot/
+├── README.md                      # Документация проекта
+├── .gitignore                     # Исключения (tfstate, cache, secrets)
+├── deploy-all.sh                  # Идемпотентный скрипт развертывания
+│
+├── ansible/
+│   ├── playbook-rocky.yml         # Ansible: установка K8s на Rocky Linux
+│   ├── otel-stack.yaml            # Манифест: OTel Collector + Jaeger + Loki
+│   └── promtail.yaml              # DaemonSet Promtail для сбора логов
+│
+├── app-ot/
+│   ├── app.py                     # Flask-приложение с OpenTelemetry
+│   ├── Dockerfile                 # Сборка образа
+│   ├── requirements.txt           # Python-зависимости
+│   └── app-deployment.yaml        # Deployment + Service + Ingress
+│
+└── live/
+    └── dev/
+        ├── env.hcl                # Общие переменные окружения (регион, folder_id)
+        ├── iam/
+        │   └── terragrunt.hcl     # IAM: сервисный аккаунт, роли
+        └── infra/
+            ├── terragrunt.hcl     # Инфраструктура: ВМ, VPC, Security Groups
+            └── .terraform.lock.hcl # Фиксация версий провайдеров
+            
 ## Быстрый старт
 
 ```bash
