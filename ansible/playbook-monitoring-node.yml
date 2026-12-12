@@ -1,0 +1,106 @@
+---
+- name: Подготовка и присоединение monitoring-ноды
+  hosts: monitoring
+  become: yes
+  vars:
+    kubernetes_version: "1.29"
+
+  tasks:
+    - name: Ожидаем доступности SSH
+      wait_for_connection:
+        delay: 10
+        timeout: 300
+
+    - name: Отключаем swap временно
+      command: swapoff -a
+      changed_when: false
+
+    - name: Отключаем swap навсегда
+      lineinfile:
+        path: /etc/fstab
+        regexp: '^.*swap.*$'
+        state: absent
+
+    - name: Загружаем модули ядра
+      modprobe:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - br_netfilter
+        - overlay
+
+    - name: Настраиваем sysctl
+      sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        state: present
+        reload: yes
+      loop:
+        - { key: net.bridge.bridge-nf-call-iptables, value: 1 }
+        - { key: net.bridge.bridge-nf-call-ip6tables, value: 1 }
+        - { key: net.ipv4.ip_forward, value: 1 }
+
+    - name: Добавляем репозиторий Docker
+      command: dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+      args:
+        creates: /etc/yum.repos.d/docker-ce.repo
+
+    - name: Устанавливаем containerd
+      dnf:
+        name: containerd.io
+        state: present
+
+    - name: Настраиваем containerd
+      copy:
+        dest: /etc/containerd/config.toml
+        content: |
+          version = 2
+          [plugins."io.containerd.grpc.v1.cri"]
+            [plugins."io.containerd.grpc.v1.cri".containerd]
+              [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
+                runtime_type = "io.containerd.runc.v2"
+                [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]
+                  SystemdCgroup = true
+      notify: restart containerd
+
+    - name: Запускаем containerd
+      systemd:
+        name: containerd
+        state: started
+        enabled: yes
+
+    - name: Добавляем репозиторий Kubernetes
+      copy:
+        dest: /etc/yum.repos.d/kubernetes.repo
+        content: |
+          [kubernetes]
+          name=Kubernetes
+          baseurl=https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/rpm/
+          enabled=1
+          gpgcheck=1
+          gpgkey=https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/rpm/repodata/repomd.xml.key
+
+    - name: Устанавливаем компоненты Kubernetes
+      dnf:
+        name:
+          - kubelet
+          - kubeadm
+        state: present
+        disable_gpg_check: yes
+
+    - name: Включаем kubelet
+      systemd:
+        name: kubelet
+        enabled: yes
+        state: started
+
+    - name: Присоединяемся к кластеру
+      command: "{{ join_command }}"
+      args:
+        creates: /etc/kubernetes/kubelet.conf
+
+  handlers:
+    - name: restart containerd
+      systemd:
+        name: containerd
+        state: restarted
