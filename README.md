@@ -28,29 +28,40 @@ Request Inspector с полным observability-стеком (OpenTelemetry, Jae
 ## Структура
 
 logger-ot/
-├── README.md                      # Документация проекта
-├── .gitignore                     # Исключения (tfstate, cache, secrets)
-├── deploy-all.sh                  # Идемпотентный скрипт развертывания
+├── README.md
+├── .gitignore
+├── deploy-all.sh
 │
 ├── ansible/
-│   ├── playbook-rocky.yml         # Ansible: установка K8s на Rocky Linux
-│   ├── otel-stack.yaml            # Манифест: OTel Collector + Jaeger + Loki
-│   └── promtail.yaml              # DaemonSet Promtail для сбора логов
+│ ├── playbook-rocky.yml
+│ ├── otel-stack.yaml
+│ └── promtail.yaml
 │
 ├── app-ot/
-│   ├── app.py                     # Flask-приложение с OpenTelemetry
-│   ├── Dockerfile                 # Сборка образа
-│   ├── requirements.txt           # Python-зависимости
-│   └── app-deployment.yaml        # Deployment + Service + Ingress
+│ ├── app.py
+│ ├── Dockerfile
+│ ├── requirements.txt
+│ └── app-deployment.yaml
 │
 └── live/
-    └── dev/
-        ├── env.hcl                # Общие переменные окружения (регион, folder_id)
-        ├── iam/
-        │   └── terragrunt.hcl     # IAM: сервисный аккаунт, роли
-        └── infra/
-            ├── terragrunt.hcl     # Инфраструктура: ВМ, VPC, Security Groups
-            └── .terraform.lock.hcl # Фиксация версий провайдеров
+└── dev/
+├── env.hcl
+├── iam/
+│ └── terragrunt.hcl
+└── infra/
+├── terragrunt.hcl
+└── .terraform.lock.hcl
+
+
+### Ключевые файлы
+
+| Файл | Назначение |
+|------|-----------|
+| `deploy-all.sh` | Единая точка входа — запускает весь пайплайн |
+| `playbook-rocky.yml` | Идемпотентная установка Kubernetes через Ansible |
+| `app.py` | Flask-приложение с инструментацией OpenTelemetry |
+| `terragrunt.hcl` (infra) | Описание облачной инфраструктуры |
+| `otel-stack.yaml` | Стек наблюдаемости в одном манифесте |
             
 ## Быстрый старт
 
