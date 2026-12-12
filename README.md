@@ -25,32 +25,31 @@ Request Inspector с полным observability-стеком (OpenTelemetry, Jae
 | Визуализация | Grafana (с корреляцией логов ↔ трейсов) |
 | Приложение | Python Flask + OpenTelemetry SDK |
 
-## Структура
+## 📁 Структура проекта
 
+```
 logger-ot/
 ├── README.md
 ├── .gitignore
 ├── deploy-all.sh
-│
 ├── ansible/
-│ ├── playbook-rocky.yml
-│ ├── otel-stack.yaml
-│ └── promtail.yaml
-│
+│   ├── playbook-rocky.yml
+│   ├── otel-stack.yaml
+│   └── promtail.yaml
 ├── app-ot/
-│ ├── app.py
-│ ├── Dockerfile
-│ ├── requirements.txt
-│ └── app-deployment.yaml
-│
+│   ├── app.py
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── app-deployment.yaml
 └── live/
-└── dev/
-├── env.hcl
-├── iam/
-│ └── terragrunt.hcl
-└── infra/
-├── terragrunt.hcl
-└── .terraform.lock.hcl
+    └── dev/
+        ├── env.hcl
+        ├── iam/
+        │   └── terragrunt.hcl
+        └── infra/
+            ├── terragrunt.hcl
+            └── .terraform.lock.hcl
+```
 
 
 ### Ключевые файлы
